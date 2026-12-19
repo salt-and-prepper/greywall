@@ -12,7 +12,7 @@ What differs from upstream v0.3.7:
 - **tun2socks:** upstream downloads tun2socks v2.5.2 release binaries
   (2023, no checksum) at build time and embeds them. This fork builds
   tun2socks v2.7.0 from source at a pinned commit with current
-  `golang.org/x` modules ([`scripts/build-tun2socks.sh`](scripts/build-tun2socks.sh));
+  `golang.org/x` modules and go-chi/chi ([`scripts/build-tun2socks.sh`](scripts/build-tun2socks.sh));
   `make download-tun2socks` runs it. The embedded binaries are invisible to
   vulnerability scanners, so each release also attaches them separately.
   tun2socks v2.6+ parses flags with pflag, so the sandbox starts it with

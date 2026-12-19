@@ -2,7 +2,7 @@ module github.com/GreyhavenHQ/greywall
 
 go 1.26.0
 
-toolchain go1.26.11
+toolchain go1.26.12
 
 require (
 	github.com/bmatcuk/doublestar/v4 v4.9.1

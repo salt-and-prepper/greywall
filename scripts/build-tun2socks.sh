@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Build the tun2socks binaries greywall embeds (internal/sandbox/bin/), from
 # source, instead of downloading upstream's release builds (FORK.md). Pins the
-# tun2socks commit and the golang.org/x modules it links, and builds with the
-# Go toolchain from greywall's go.mod, so the embedded binaries carry current
-# dependencies and can be rebuilt reproducibly.
+# tun2socks commit and the modules it links that need a newer version than
+# tun2socks's own go.mod (the golang.org/x modules and go-chi/chi), and builds
+# with the Go toolchain from greywall's go.mod, so the embedded binaries carry
+# current dependencies and can be rebuilt reproducibly.
 #
 # usage: scripts/build-tun2socks.sh [out-dir]   (default internal/sandbox/bin)
 set -euo pipefail
@@ -11,8 +12,9 @@ set -euo pipefail
 TUN2SOCKS_REPO="https://github.com/xjasonlyu/tun2socks.git"
 TUN2SOCKS_TAG="v2.7.0"
 TUN2SOCKS_COMMIT="8dda19e8e4613e014f0b12f3e624fdff5e5f23b3"
-TUN2SOCKS_VERSION="v2.7.0-ellwood.1"
+TUN2SOCKS_VERSION="v2.7.0-ellwood.2"
 X_MODULES=(
+  github.com/go-chi/chi/v5@v5.5.0
   golang.org/x/crypto@v0.59.0
   golang.org/x/net@v0.63.0
   golang.org/x/sys@v0.50.0

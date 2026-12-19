@@ -48,6 +48,16 @@ jobs:
           go vet ./...
           go test -count=1 ./...
 
+      # Vulnerability gate: any known vulnerability the code reaches
+      # (govulncheck exit 3) stops the release before attestation and
+      # publishing. Pinned; the Go checksum database verifies the module. It
+      # queries vuln.go.dev at run time, so a release made after a new
+      # advisory fails even when nothing in the repository changed.
+      - name: govulncheck (source)
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          "$(go env GOPATH)/bin/govulncheck" ./cmd/greywall
+
       - name: Build
         run: |
           set -euo pipefail
@@ -68,6 +78,22 @@ jobs:
           done
           (cd dist && sha256sum ./* | sed 's| \./| |' > checksums.txt)
           cat dist/checksums.txt
+
+      # Binary mode also covers the embedded tun2socks, which source mode
+      # can't see (it is built separately and embedded as a file).
+      - name: govulncheck (release binaries)
+        run: |
+          set -euo pipefail
+          for f in dist/*.tar.gz; do
+            T="$(mktemp -d)"
+            tar -xzf "$f" -C "$T" greywall
+            echo "== $f"
+            "$(go env GOPATH)/bin/govulncheck" -mode binary "$T/greywall"
+          done
+          for f in dist/tun2socks-linux-*; do
+            echo "== $f"
+            "$(go env GOPATH)/bin/govulncheck" -mode binary "$f"
+          done
 
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
